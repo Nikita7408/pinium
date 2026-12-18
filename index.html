@@ -68,6 +68,13 @@
   }
   .btn-primary:hover{filter:brightness(1.06);transform:translateY(-1px);}
   .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn-secondary{
+    width:100%;padding:12px;background:#fff;color:var(--text);border:1px solid var(--line);
+    border-radius:12px;font-weight:600;font-size:13.5px;cursor:pointer;margin-bottom:10px;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .btn-secondary:hover{border-color:var(--accent);transform:translateY(-1px);}
+  .home-plan{font-size:12px;color:var(--accent);font-weight:600;margin-top:4px;}
   #gsiButton{display:flex;justify-content:center;margin-bottom:16px;}
   .home-signed-in{
     font-size:13px;color:var(--muted);margin-bottom:16px;background:var(--accent-soft);
@@ -168,6 +175,21 @@
     margin:0;padding:12px;overflow-x:auto;color:#e3e6ea;font-size:13px;line-height:1.5;
     font-family:'JetBrains Mono','SFMono-Regular',ui-monospace,monospace;
   }
+  .sources{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.5;}
+  .sources a{color:var(--accent);text-decoration:none;margin-right:2px;}
+  .sources a:hover{text-decoration:underline;}
+  .pending-label{font-size:12.5px;color:var(--muted);margin-left:2px;}
+  .attach-chip{
+    display:none;align-items:center;gap:8px;margin:0 18px 8px;padding:7px 11px;
+    background:var(--accent-soft);border-radius:9px;font-size:12.5px;color:var(--accent);
+  }
+  .attach-chip.show{display:inline-flex;}
+  .attach-chip button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;}
+  .attachbtn{
+    background:none;border:1px solid var(--line);color:var(--muted);font-size:16px;
+    cursor:pointer;padding:9px 11px;border-radius:12px;flex-shrink:0;
+  }
+  .attachbtn:hover{border-color:var(--accent);color:var(--accent);}
 
   .pines{display:inline-flex;gap:3px;align-items:flex-end;height:20px;}
   .pines span{display:inline-block;width:16px;height:18px;animation:pinebounce 1.1s infinite ease-in-out;}
@@ -207,8 +229,12 @@
   .modal-backdrop{position:fixed;inset:0;background:#16271a70;backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:50;}
   .modal-card{background:var(--panel);border-radius:18px;padding:30px;width:100%;max-width:340px;box-shadow:var(--shadow);animation:riseIn .3s ease;}
   .modal-card h2{margin:0 0 18px;font-size:18px;color:var(--text);}
-  .modal-card input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;font-size:13.5px;margin-bottom:10px;font-family:inherit;transition:border-color .15s ease;}
-  .modal-card input:focus{outline:none;border-color:var(--accent);}
+  .modal-card input, .modal-card textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;font-size:13.5px;margin-bottom:10px;font-family:inherit;transition:border-color .15s ease;resize:vertical;}
+  .modal-card input:focus, .modal-card textarea:focus{outline:none;border-color:var(--accent);}
+  .account-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 16px;margin-bottom:18px;box-shadow:var(--shadow);}
+  .account-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .account-row:last-child{border-bottom:none;}
+  .account-row span{color:var(--muted);}
   .modal-card .err{color:var(--error);font-size:12.5px;margin-bottom:8px;min-height:14px;}
   .modal-card .row{display:flex;gap:8px;}
   .modal-card button{flex:1;padding:11px;border-radius:11px;font-weight:600;font-size:13px;cursor:pointer;border:1px solid var(--line);background:#fff;transition:filter .15s ease, transform .15s ease;}
@@ -247,13 +273,16 @@
       <div id="gsiButton"></div>
     </div>
     <div id="homeSignedIn" class="home-signed-in hidden">
-      Signed in as <b id="homeUserName"></b> — <a href="#" id="signOutLink">sign out</a>
+      <div>Signed in as <b id="homeUserName"></b> — <a href="#" id="signOutLink">sign out</a></div>
+      <div class="home-plan" id="homePlanStatus"></div>
     </div>
 
     <button class="btn-primary" id="startChattingBtn" type="button">Start Chatting</button>
+    <button class="btn-secondary hidden" id="accountBtn" type="button">Account settings</button>
 
     <div class="home-links">
-      <a href="https://donate.stripe.com/bJe5kw2j05zq2UUcu1bV603" target="_blank" rel="noopener">Upgrade</a>
+      <a href="#" id="upgradeLink">Upgrade</a>
+      <a href="#" id="contactLink">Contact support</a>
       <a href="#" id="adminLink">Admin</a>
     </div>
   </div>
@@ -268,7 +297,7 @@
       <div class="convlist" id="convList"></div>
       <div class="sidebar-footer">
         <button class="sfbtn" id="homeBtn" type="button">← Home</button>
-        <a class="sfbtn" href="https://donate.stripe.com/bJe5kw2j05zq2UUcu1bV603" target="_blank" rel="noopener">♥ Upgrade</a>
+        <a class="sfbtn" href="#" id="sidebarUpgradeLink">♥ Upgrade</a>
         <div class="credit">made by Nikita Levchenko</div>
       </div>
     </div>
@@ -286,13 +315,43 @@
 
     <div class="limitbar" id="limitBar">
       <div>You've used your free token allowance for this 2-hour window.</div>
-      <a class="upgradebtn" href="https://donate.stripe.com/bJe5kw2j05zq2UUcu1bV603" target="_blank" rel="noopener">Upgrade for unlimited messages</a>
+      <a class="upgradebtn" href="#" id="limitUpgradeLink">Upgrade for unlimited messages</a>
     </div>
 
     <form class="inputbar" id="inputForm">
       <textarea id="inputBox" rows="1" placeholder="Message Pinium…"></textarea>
       <button type="submit" id="sendBtn">Send</button>
     </form>
+  </div>
+</div>
+
+<!-- ============ ACCOUNT SETTINGS ============ -->
+<div class="hidden" id="accountView">
+  <div class="admin-wrap" style="max-width:480px;">
+    <button class="sfbtn" id="accountBackBtn" type="button" style="margin-bottom:10px;">← Back</button>
+    <h1><span class="wordmark">Pinium</span> — Account</h1>
+    <div class="account-card">
+      <div class="account-row"><span>Name</span><b id="acctName"></b></div>
+      <div class="account-row"><span>Email</span><b id="acctEmail"></b></div>
+      <div class="account-row"><span>Plan</span><b id="acctPlan"></b></div>
+    </div>
+    <button class="btn-secondary" id="clearHistoryBtn" type="button">Clear chat history</button>
+    <button class="btn-secondary" id="acctSignOutBtn" type="button">Sign out</button>
+    <button class="btn-secondary" id="deleteAccountBtn" type="button" style="color:var(--error);border-color:#f5c2bb;">Delete my account data</button>
+  </div>
+</div>
+
+<!-- ============ CONTACT SUPPORT MODAL ============ -->
+<div class="modal-backdrop hidden" id="contactModal">
+  <div class="modal-card">
+    <h2>Contact support</h2>
+    <div class="err" id="contactErr"></div>
+    <input type="email" id="contactEmailInput" placeholder="your email">
+    <textarea id="contactMessageInput" rows="5" placeholder="How can we help?"></textarea>
+    <div class="row">
+      <button id="contactCancelBtn" type="button">Cancel</button>
+      <button class="primary" id="contactSubmitBtn" type="button">Send</button>
+    </div>
   </div>
 </div>
 
@@ -330,11 +389,17 @@
   var WORKER_URL = "https://hackergpt-proxy.nlevchenko12345.workers.dev"; // your Cloudflare Worker base URL
   var GOOGLE_CLIENT_ID = "REPLACE_WITH_YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
   var GEMINI_MODEL = "gemini-3.5-flash-lite";
+  var STRIPE_BASE = "https://donate.stripe.com/bJe5kw2j05zq2UUcu1bV603";
+
+  // Edit this to change Pinium's personality/tone. Sent to Gemini as a system instruction
+  // on every message, so changing it instantly changes how the bot talks.
+  var BOT_PERSONALITY = "You are Pinium, a friendly, upbeat AI assistant with a soft spot for pine trees and nature. Keep answers clear and helpful, and feel free to use the occasional warm, nature-themed turn of phrase — but don't overdo it. Whenever you write code, a script, or any content meant to be saved as a file, always put it in a fenced code block with a language tag (e.g. ```python), since the app turns those into downloadable files.";
 
   var K_CONVS  = "pinium_convs_v1";
   var K_USAGE  = "pinium_usage_v1";
   var K_UNLOCK = "pinium_unlocked_v1";
   var K_PROFILE = "pinium_profile_v1";
+  var K_SESSION = "pinium_session_v1";
 
   var FREE_TOKEN_LIMIT = 50000; // free tokens per window, per browser — tune this to your margins
   var LIMIT_WINDOW_MS = 2 * 60 * 60 * 1000;
@@ -359,8 +424,27 @@
   var homeSignedOut = document.getElementById('homeSignedOut');
   var homeSignedIn = document.getElementById('homeSignedIn');
   var homeUserName = document.getElementById('homeUserName');
+  var homePlanStatus = document.getElementById('homePlanStatus');
   var signOutLink = document.getElementById('signOutLink');
   var blockedBanner = document.getElementById('blockedBanner');
+  var accountBtn = document.getElementById('accountBtn');
+  var upgradeLink = document.getElementById('upgradeLink');
+  var sidebarUpgradeLink = document.getElementById('sidebarUpgradeLink');
+  var limitUpgradeLink = document.getElementById('limitUpgradeLink');
+  var contactLink = document.getElementById('contactLink');
+  var contactModal = document.getElementById('contactModal');
+  var contactEmailInput = document.getElementById('contactEmailInput');
+  var contactMessageInput = document.getElementById('contactMessageInput');
+  var contactErr = document.getElementById('contactErr');
+  var contactCancelBtn = document.getElementById('contactCancelBtn');
+  var contactSubmitBtn = document.getElementById('contactSubmitBtn');
+  var accountBackBtn = document.getElementById('accountBackBtn');
+  var acctName = document.getElementById('acctName');
+  var acctEmail = document.getElementById('acctEmail');
+  var acctPlan = document.getElementById('acctPlan');
+  var clearHistoryBtn = document.getElementById('clearHistoryBtn');
+  var acctSignOutBtn = document.getElementById('acctSignOutBtn');
+  var deleteAccountBtn = document.getElementById('deleteAccountBtn');
 
   var sidebar = document.getElementById('sidebar');
   var backdrop = document.getElementById('backdrop');
@@ -380,6 +464,8 @@
   var activeId = null;
   var profile = null;       // {name, email} once signed in
   var isBlocked = false;
+  var purchased = false;
+  var session = null;       // user session token from the Worker, once signed in
   var adminToken = null;
 
   function safeGet(k){ try { return window.localStorage.getItem(k); } catch(e){ storageAvailable = false; return null; } }
@@ -389,29 +475,57 @@
   function scrollDown(){ logEl.scrollTop = logEl.scrollHeight; }
 
   // ===== screens =====
+  var accountView = document.getElementById('accountView');
   function showScreen(name){
     homeView.classList.toggle('hidden', name !== 'home');
     appShell.classList.toggle('hidden', name !== 'chat');
     adminPanelView.classList.toggle('hidden', name !== 'admin');
+    accountView.classList.toggle('hidden', name !== 'account');
   }
 
-  // ===== profile / google sign-in =====
+  // ===== profile / google sign-in / account =====
   function loadProfile(){
     var raw = safeGet(K_PROFILE);
     if(raw){ try { profile = JSON.parse(raw); } catch(e){ profile = null; } }
+    session = safeGet(K_SESSION) || null;
+    purchased = safeGet(K_UNLOCK) === "true";
   }
   function saveProfile(){ safeSet(K_PROFILE, JSON.stringify(profile)); }
+  function saveSession(){ safeSet(K_SESSION, session || ""); }
+  function savePurchased(){ safeSet(K_UNLOCK, purchased ? "true" : "false"); }
+
   function renderProfileUI(){
     if(profile){
       homeSignedOut.classList.add('hidden');
       homeSignedIn.classList.remove('hidden');
       homeUserName.textContent = profile.name || profile.email;
+      homePlanStatus.textContent = purchased ? "⭐ Upgraded — unlimited messages" : "Free plan";
+      accountBtn.classList.remove('hidden');
     } else {
       homeSignedOut.classList.remove('hidden');
       homeSignedIn.classList.add('hidden');
+      accountBtn.classList.add('hidden');
     }
     blockedBanner.classList.toggle('hidden', !isBlocked);
     startChattingBtn.disabled = isBlocked;
+    updateUsageUI();
+  }
+
+  // Applies the user record the Worker returns (on sign-in, or after a verified purchase).
+  // Server conversations win on sign-in so a returning user sees their synced history.
+  function applyServerUserData(data, replaceConvs){
+    profile = { name: data.name, email: data.email };
+    saveProfile();
+    if(data.token){ session = data.token; saveSession(); }
+    isBlocked = !!data.blocked;
+    purchased = !!data.purchased;
+    savePurchased();
+    if(replaceConvs && data.conversations && data.conversations.length){
+      conversations = data.conversations;
+      activeId = conversations[0].id;
+      saveConvs();
+      renderConvList(); renderChat();
+    }
   }
 
   window.handleGoogleCredential = function(response){
@@ -420,21 +534,18 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ credential: response.credential })
     }).then(function(res){ return res.json(); }).then(function(data){
-      if(data && data.email){
-        profile = { name: data.name, email: data.email };
-        saveProfile();
-        isBlocked = !!data.blocked;
-      }
+      if(data && data.email) applyServerUserData(data, true);
       renderProfileUI();
     }).catch(function(){ /* sign-in verification failed silently, user stays signed out */ });
   };
 
-  signOutLink.addEventListener('click', function(e){
-    e.preventDefault();
-    profile = null; isBlocked = false;
-    safeSet(K_PROFILE, "");
+  function doSignOut(){
+    profile = null; isBlocked = false; purchased = false; session = null;
+    safeSet(K_PROFILE, ""); safeSet(K_SESSION, ""); safeSet(K_UNLOCK, "false");
     renderProfileUI();
-  });
+  }
+  signOutLink.addEventListener('click', function(e){ e.preventDefault(); doSignOut(); });
+  acctSignOutBtn.addEventListener('click', function(){ doSignOut(); showScreen('home'); });
 
   function initGoogle(){
     if(!window.google || !google.accounts || !google.accounts.id) return;
@@ -442,6 +553,81 @@
     google.accounts.id.renderButton(document.getElementById('gsiButton'), { theme: "outline", size: "large", shape: "pill", width: 260 });
   }
   window.addEventListener('load', function(){ setTimeout(initGoogle, 300); });
+
+  // ===== account settings view =====
+  function renderAccountView(){
+    if(!profile){ showScreen('home'); return; }
+    acctName.textContent = profile.name || "";
+    acctEmail.textContent = profile.email || "";
+    acctPlan.textContent = purchased ? "Upgraded — unlimited messages" : "Free";
+  }
+  accountBtn.addEventListener('click', function(){ renderAccountView(); showScreen('account'); });
+  accountBackBtn.addEventListener('click', function(){ showScreen('home'); });
+
+  clearHistoryBtn.addEventListener('click', function(){
+    if(!confirm("Clear all your chat history? This can't be undone.")) return;
+    conversations = [newConv()]; activeId = conversations[0].id;
+    saveConvs(); renderConvList(); renderChat();
+    if(session){
+      fetch(WORKER_URL + "/user/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session },
+        body: JSON.stringify({ conversations: conversations })
+      }).catch(function(){});
+    }
+  });
+
+  deleteAccountBtn.addEventListener('click', function(){
+    if(!confirm("Delete your account data from our server? Your chat history and plan status will be permanently removed.")) return;
+    var tok = session;
+    doSignOut();
+    showScreen('home');
+    if(tok){
+      fetch(WORKER_URL + "/user/delete", {
+        method: "POST", headers: { "Authorization": "Bearer " + tok }
+      }).catch(function(){});
+    }
+  });
+
+  // ===== upgrade: requires sign-in first, then opens Stripe with the account tied to it =====
+  function handleUpgradeClick(e){
+    e.preventDefault();
+    if(!profile){
+      alert("Please sign in with Google first — upgrades are tied to your account.");
+      showScreen('home');
+      return;
+    }
+    var url = STRIPE_BASE + "?client_reference_id=" + encodeURIComponent(profile.email) +
+      "&prefilled_email=" + encodeURIComponent(profile.email);
+    window.open(url, "_blank");
+  }
+  upgradeLink.addEventListener('click', handleUpgradeClick);
+  sidebarUpgradeLink.addEventListener('click', handleUpgradeClick);
+  limitUpgradeLink.addEventListener('click', handleUpgradeClick);
+
+  // ===== contact support =====
+  contactLink.addEventListener('click', function(e){
+    e.preventDefault();
+    contactErr.textContent = "";
+    contactEmailInput.value = profile ? profile.email : "";
+    contactMessageInput.value = "";
+    contactModal.classList.remove('hidden');
+  });
+  contactCancelBtn.addEventListener('click', function(){ contactModal.classList.add('hidden'); });
+  contactSubmitBtn.addEventListener('click', function(){
+    var email = contactEmailInput.value.trim();
+    var message = contactMessageInput.value.trim();
+    if(!email || !message){ contactErr.textContent = "Please fill in both fields."; return; }
+    contactSubmitBtn.disabled = true;
+    fetch(WORKER_URL + "/support/send", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, message: message })
+    }).then(function(res){ return res.json(); }).then(function(data){
+      contactSubmitBtn.disabled = false;
+      if(data && data.ok){ contactModal.classList.add('hidden'); alert("Message sent — thanks!"); }
+      else { contactErr.textContent = (data && data.error) || "Something went wrong. Try again."; }
+    }).catch(function(){ contactSubmitBtn.disabled = false; contactErr.textContent = "Couldn't reach the server."; });
+  });
 
   // ===== home -> chat =====
   startChattingBtn.addEventListener('click', function(){
@@ -452,7 +638,7 @@
   homeBtn.addEventListener('click', function(){ showScreen('home'); });
 
   // ===== usage / rate limit =====
-  function isUnlocked(){ return safeGet(K_UNLOCK) === "true"; }
+  function isUnlocked(){ return purchased; }
   function getUsageEntries(){
     var raw = safeGet(K_USAGE); var arr = [];
     if(raw){ try { arr = JSON.parse(raw) || []; } catch(e){ arr = []; } }
@@ -496,9 +682,10 @@
     fetch(WORKER_URL + "/stripe/verify?session_id=" + encodeURIComponent(sessionId))
       .then(function(res){ return res.json(); })
       .then(function(data){
-        if(data && data.paid){
-          safeSet(K_UNLOCK, "true");
-          updateUsageUI();
+        if(data && data.paid && profile && data.email === profile.email){
+          purchased = true;
+          savePurchased();
+          renderProfileUI();
         }
         var url = new URL(window.location.href);
         url.searchParams.delete("session_id");
@@ -514,7 +701,16 @@
     if(!conversations.length){ conversations = [newConv()]; }
     activeId = conversations[0].id;
   }
-  function saveConvs(){ safeSet(K_CONVS, JSON.stringify(conversations)); }
+  function saveConvs(){
+    safeSet(K_CONVS, JSON.stringify(conversations));
+    if(session){
+      fetch(WORKER_URL + "/user/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session },
+        body: JSON.stringify({ conversations: conversations })
+      }).catch(function(){});
+    }
+  }
   function newConv(){ return { id: "c"+Date.now()+Math.random().toString(36).slice(2,7), title: "New chat", messages: [] }; }
   function getActive(){ for(var i=0;i<conversations.length;i++){ if(conversations[i].id===activeId) return conversations[i]; } return conversations[0]; }
 
@@ -561,7 +757,7 @@
       intro.innerHTML = "This is the start of your conversation with <b>Pinium</b>.";
       logEl.appendChild(intro);
     } else {
-      conv.messages.forEach(function(m){ appendBubble(m.role, m.content, false); });
+      conv.messages.forEach(function(m){ appendBubble(m.role, m.content, false, { sources: m.sources }); });
     }
     updateUsageUI(); scrollDown();
   }
@@ -596,7 +792,9 @@
       document.body.removeChild(ta);
     }
   }
-  function renderBotContent(content){
+  function escapeAttr(s){ return escapeHtml(s).replace(/"/g, '&quot;'); }
+
+  function renderMessageContent(content, showMsgActions){
     var codeBlockRe = /```(\w+)?\n?([\s\S]*?)```/g;
     var html = ""; var lastIndex = 0; var m;
     while((m = codeBlockRe.exec(content)) !== null){
@@ -613,11 +811,13 @@
     }
     var rest = content.slice(lastIndex);
     if(rest.trim() || !html) html += '<div class="msg-text">' + escapeHtml(rest) + '</div>';
-    html += '<div class="msg-actions"><button type="button" class="msg-copy">Copy</button>' +
-      '<button type="button" class="msg-download">Save as file</button></div>';
+    if(showMsgActions){
+      html += '<div class="msg-actions"><button type="button" class="msg-copy">Copy</button>' +
+        '<button type="button" class="msg-download">Save as file</button></div>';
+    }
     return html;
   }
-  function wireBotButtons(bubbleEl, content){
+  function wireMessageButtons(bubbleEl, content){
     bubbleEl.querySelectorAll('.codeblock').forEach(function(block){
       var ext = block.getAttribute('data-ext');
       var codeEl = block.querySelector('pre code');
@@ -633,17 +833,26 @@
     if(msgDl) msgDl.addEventListener('click', function(){ downloadBlob('pinium-response.txt', content); });
   }
 
-  function appendBubble(role, content, scroll){
+  function appendBubble(role, content, scroll, extra){
     var row = document.createElement('div');
     row.className = "bubble-row " + (role === "user" ? "user" : "bot");
     var b = document.createElement('div');
     var cls = role === "user" ? "user" : (role === "system" ? "system" : (role === "err" ? "err" : "bot"));
     b.className = "bubble " + cls;
-    if(role === "bot"){
-      b.innerHTML = renderBotContent(content);
-      wireBotButtons(b, content);
+    if(role === "user" || role === "bot"){
+      b.innerHTML = renderMessageContent(content, role === "bot");
+      wireMessageButtons(b, content);
     } else {
       b.innerHTML = escapeHtml(content);
+    }
+    if(extra && extra.sources && extra.sources.length){
+      var srcHtml = '<div class="sources"><b>Sources:</b> ' + extra.sources.map(function(s){
+        return '<a href="' + escapeAttr(s.uri) + '" target="_blank" rel="noopener">' + escapeHtml(s.title || s.uri) + '</a>';
+      }).join(' · ') + '</div>';
+      b.insertAdjacentHTML('beforeend', srcHtml);
+    }
+    if(extra && extra.provider === "qwen"){
+      b.insertAdjacentHTML('beforeend', '<div class="sources">Answered using the backup model (Qwen) — Gemini was unavailable.</div>');
     }
     row.appendChild(b); logEl.appendChild(row);
     if(scroll !== false) scrollDown();
@@ -673,7 +882,7 @@
     });
     return fetch(WORKER_URL + "/gemini", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: GEMINI_MODEL, contents: contents, email: profile ? profile.email : null })
+      body: JSON.stringify({ model: GEMINI_MODEL, contents: contents, systemInstruction: BOT_PERSONALITY, email: profile ? profile.email : null })
     }).then(function(res){
       return res.json().then(function(data){
         if(!res.ok) throw new Error((data && data.error && data.error.message) || ("Request failed (" + res.status + ")"));
@@ -790,6 +999,19 @@
   if(isNarrow()) setSidebarOpen(false);
   checkStripeReturn();
   showScreen('home');
+
+  // Refresh plan status + pull any newer synced history using the saved session,
+  // so a returning visitor doesn't have to sign in again every time.
+  if(session && profile){
+    fetch(WORKER_URL + "/user/data", { headers: { "Authorization": "Bearer " + session } })
+      .then(function(res){ return res.ok ? res.json() : null; })
+      .then(function(data){
+        if(data && data.email){
+          applyServerUserData(Object.assign({ token: null }, data), true);
+          renderProfileUI();
+        }
+      }).catch(function(){});
+  }
 })();
 </script>
 
